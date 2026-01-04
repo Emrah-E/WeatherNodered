@@ -1,0 +1,858 @@
+[
+    {
+        "id": "bea9fe77807822da",
+        "type": "tab",
+        "label": "Hava durumu",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "3b56e7db65aae64f",
+        "type": "inject",
+        "z": "bea9fe77807822da",
+        "name": "Güncelle",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 140,
+        "y": 80,
+        "wires": [
+            [
+                "36dfd9878f54c756"
+            ]
+        ]
+    },
+    {
+        "id": "36dfd9878f54c756",
+        "type": "function",
+        "z": "bea9fe77807822da",
+        "name": "function 1",
+        "func": "const cities = [\n    { name: \"İstanbul\", lat: 41.00, lon: 28.97 },\n    { name: \"Ankara\", lat: 39.93, lon: 32.85 },\n    { name: \"İzmir\", lat: 38.42, lon: 27.14 },\n    { name: \"Bursa\", lat: 40.18, lon: 29.06 },\n];\n\nreturn cities.map(city => ({\n    url: `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current_weather=true`,\n    cityName: city.name\n}));",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 180,
+        "wires": [
+            [
+                "bc826106deba0e67"
+            ],
+            [
+                "bc826106deba0e67"
+            ],
+            [
+                "bc826106deba0e67"
+            ],
+            [
+                "bc826106deba0e67"
+            ]
+        ]
+    },
+    {
+        "id": "bc826106deba0e67",
+        "type": "http request",
+        "z": "bea9fe77807822da",
+        "name": "Veri Çek",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 540,
+        "y": 180,
+        "wires": [
+            [
+                "f0f7f8309ad2ccc0"
+            ]
+        ]
+    },
+    {
+        "id": "f0f7f8309ad2ccc0",
+        "type": "function",
+        "z": "bea9fe77807822da",
+        "name": "function 2",
+        "func": "const temp = msg.payload.current_weather.temperature;\nconst lat = msg.payload.latitude;\n\nlet out1 = null;\nlet out2 = null;\nlet out3 = null;\nlet out4 = null;\n\n// Koordinata göre isim eşleştirme\nlet city = \"Bilinmiyor\";\nif (lat > 40.9) out1={payload: temp,topic: \"İstanbul\"};\nelse if (lat > 40.1) out2 = { payload: temp, topic: \"Bursa\" };\nelse if (lat > 39.9) out3 = { payload: temp, topic: \"Ankara\"};\nelse if (lat > 38.4) out4 = { payload: temp, topic: \"İzmir\" };\n\nmsg.payload = city + \" Sıcaklık: \" + temp + \"°C\";\nreturn [out1,out2,out3,out4];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 180,
+        "wires": [
+            [
+                "33ee5554d075126b",
+                "fac643e24b26dd93"
+            ],
+            [
+                "3b169a35d4c28dca",
+                "48eadc973336b4f9"
+            ],
+            [
+                "e07c980ba5944a60",
+                "50f24600bc16d257"
+            ],
+            [
+                "21371466ba0da720",
+                "5e6382e05e5c94da",
+                "2fde6ad40e9d4376"
+            ]
+        ]
+    },
+    {
+        "id": "33ee5554d075126b",
+        "type": "debug",
+        "z": "bea9fe77807822da",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "3b169a35d4c28dca",
+        "type": "debug",
+        "z": "bea9fe77807822da",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "e07c980ba5944a60",
+        "type": "debug",
+        "z": "bea9fe77807822da",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "21371466ba0da720",
+        "type": "debug",
+        "z": "bea9fe77807822da",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "fac643e24b26dd93",
+        "type": "ui_gauge",
+        "z": "bea9fe77807822da",
+        "name": "",
+        "group": "53fb584983de7479",
+        "order": 27,
+        "width": 8,
+        "height": 7,
+        "gtype": "gage",
+        "title": "Bursa",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "60",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "18",
+        "seg2": "25",
+        "diff": false,
+        "className": "",
+        "x": 990,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "48eadc973336b4f9",
+        "type": "ui_gauge",
+        "z": "bea9fe77807822da",
+        "name": "",
+        "group": "53fb584983de7479",
+        "order": 4,
+        "width": 8,
+        "height": 7,
+        "gtype": "donut",
+        "title": "Ankara",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "60",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1000,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "50f24600bc16d257",
+        "type": "ui_gauge",
+        "z": "bea9fe77807822da",
+        "name": "",
+        "group": "53fb584983de7479",
+        "order": 25,
+        "width": 8,
+        "height": 7,
+        "gtype": "compass",
+        "title": "İzmir",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "60",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 990,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "5e6382e05e5c94da",
+        "type": "ui_gauge",
+        "z": "bea9fe77807822da",
+        "name": "",
+        "group": "53fb584983de7479",
+        "order": 2,
+        "width": 8,
+        "height": 7,
+        "gtype": "wave",
+        "title": "İstanbul",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "60",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1000,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "be298f5bf0cce42c",
+        "type": "ui_button",
+        "z": "bea9fe77807822da",
+        "name": "",
+        "group": "53fb584983de7479",
+        "order": 49,
+        "width": 5,
+        "height": 2,
+        "passthru": false,
+        "label": "Refresh",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "true",
+        "payloadType": "bool",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 140,
+        "y": 240,
+        "wires": [
+            [
+                "36dfd9878f54c756"
+            ]
+        ]
+    },
+    {
+        "id": "f77b9ac9559e5997",
+        "type": "ui_audio",
+        "z": "bea9fe77807822da",
+        "name": "İstanbul",
+        "group": "53fb584983de7479",
+        "voice": "Microsoft Tolga - Turkish (Turkey)",
+        "always": "",
+        "x": 1200,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "2fde6ad40e9d4376",
+        "type": "function",
+        "z": "bea9fe77807822da",
+        "name": "function 5",
+        "func": "// Global değişkeni alıyoruz (yoksa 0'dan başlatıyoruz)\nlet VoiceTimer = context.get('VoiceTimer') || 0;\n\nlet cityData = msg.payload; \nlet Speech = \"İstanbul'da hava: \";\nlet SpeechUnit = \" derece\";\nlet speechEmpty = \" \";\n\n// Buton veya tetikleyici ile gelindiğinde kontrol (Timer 0, 1 ise çalışır)\nif (VoiceTimer < 2) {\n    VoiceTimer = VoiceTimer + 1;\n    \n    // Değeri bir sonraki mesaj için hafızada tut\n    context.set('VoiceTimer', VoiceTimer);\n    \n    // İkisini birleştirip tek bir payload yapıyoruz\n    msg.payload = Speech + cityData + SpeechUnit;\n    return msg;\n} else {\n    // 2 kez okuma tamamlandıktan sonra sıfırlamak istersen:\n    // context.set('VoiceTimer', 0); \n    \n    msg.payload = speechEmpty;\n    return msg;\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 400,
+        "wires": [
+            [
+                "f77b9ac9559e5997"
+            ]
+        ]
+    },
+    {
+        "id": "d95f0b73d72b9ecd",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 1,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "7fb6bed857c59f07",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 3,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "9ec2ae0db530c148",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 5,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "9bf97f519602f42c",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 6,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "7c9cdff6d69a1633",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 7,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "fc637925f40d99f3",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 8,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "9804b885110a126c",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 9,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "ede327c11a354f96",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 10,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "0f0bc5bf335c569e",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 11,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "5d20bfd0b9629ce6",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 12,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "44d5b985e5617346",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 13,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "b520b8d1b4150ace",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 14,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "0bd62a331c69d2df",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 15,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "357b4a53edb85911",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 16,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "2acec3bb86dd4669",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 17,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "dbd02e93ee680d75",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 18,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "5fb474e930a8f4d0",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 19,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "284320663c8197c1",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 20,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "3d0d6f6fdf42c14e",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 21,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "60858e02ca1fcea9",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 22,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "f0fd67a609906ed1",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 23,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "943fe118e2fc6c24",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 24,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "5457381e44d8d5b8",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 26,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "a4605b707920a3cd",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 28,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "a0291de697135d0a",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 29,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "cad3ec06f87d27b7",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 30,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "630ffb6bd3020291",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 31,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "744d7cd825b8f942",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 32,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "c8fc13d2aff0d188",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 33,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "26eaf3bec458cbe3",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 34,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "f812b2dd64beb07a",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 35,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "3dbf07ab882da582",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 36,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "b9b13791ac6ae622",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 37,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "e2cdf71a8992af3a",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 38,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "3a12fe2eb7b36c71",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 39,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "0811f206be5d3ad8",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 40,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "3873948aede697a9",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 41,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "d8d355b701765593",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 42,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "70581de37e4362dc",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 43,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "c5ae71384fa2524d",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 44,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "6175f9aff724b857",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 45,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "c9806b5c0ba03076",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 46,
+        "width": 10,
+        "height": 1
+    },
+    {
+        "id": "08c11382a34dc0aa",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 47,
+        "width": 29,
+        "height": 1
+    },
+    {
+        "id": "78f8b7e6d19b3f21",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 48,
+        "width": 6,
+        "height": 1
+    },
+    {
+        "id": "487e1d64c8f1824e",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 50,
+        "width": 18,
+        "height": 1
+    },
+    {
+        "id": "b202726c927991c1",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 51,
+        "width": 6,
+        "height": 1
+    },
+    {
+        "id": "dbf1c317b7c69e17",
+        "type": "ui_spacer",
+        "z": "bea9fe77807822da",
+        "name": "spacer",
+        "group": "53fb584983de7479",
+        "order": 52,
+        "width": 18,
+        "height": 1
+    },
+    {
+        "id": "53fb584983de7479",
+        "type": "ui_group",
+        "name": "Group 1",
+        "tab": "d39814c239eef9a8",
+        "order": 1,
+        "disp": true,
+        "width": 29
+    },
+    {
+        "id": "d39814c239eef9a8",
+        "type": "ui_tab",
+        "name": "Hava Durumu",
+        "icon": "dashboard",
+        "order": 8,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "6c799a15e0abe8bc",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
